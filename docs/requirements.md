@@ -61,7 +61,7 @@ Operator_Time: int,以s为单位，记录这一操作发生的时间
 
 ### 日志系统
 财务信息存储在日志系统里面，不独立存在
-用vector把所有日志按时间升序存储
+把所有日志按时间升序存储
 
 update_log: 命令行每一次调用命令之后都会更新系统日志（涉及财务的，会同时更新财务信息）。输入所有需要的(operator_ID,Info)
 
@@ -78,7 +78,7 @@ login: 输入username,pasword,登录。更新权限
 register: 输入username,password,新建。要求有一定权限才能操作成功
 
 ### 工作报告
-一堆文本，用vector存,每个有编号和时间
+一堆文本，每个有编号和时间
 
 ### 用户
 需要权限
@@ -110,7 +110,7 @@ buy_book <BookID> <BookNum> :
 query_book <F1> <F2> ... 其中每个Fn由<info_type>(="Book_Author",...) <info>组成:
 返回若干行,每行对应满足条件的一种书,格式是 <Book_ISBN> <Book_Name> ...
 
-input_book <BookID> <BookNum>
+input_book <BookID> <BookNum> <Book_Price>
 new_a_book <Book_ISBN> <Book_Name> ...
 new_a_customer <username> <password>
 report <content>
