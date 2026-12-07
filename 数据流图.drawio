@@ -1,0 +1,55 @@
+<mxfile host="app.diagrams.net">
+  <diagram name="第 1 页" id="7ZA5TA0juvOzAHb9Nsc2">
+    <mxGraphModel dx="1310" dy="1135" grid="0" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="0" pageScale="1" pageWidth="827" pageHeight="1169" math="0" shadow="0">
+      <root>
+        <mxCell id="0" />
+        <mxCell id="1" parent="0" />
+        <mxCell id="lQELhedjfVEYYvNkBJxc-5" edge="1" parent="1" source="lQELhedjfVEYYvNkBJxc-3" style="edgeStyle=none;curved=1;rounded=0;curveGeometry=1;orthogonalLoop=1;jettySize=auto;html=1;exitX=0.25;exitY=0;exitDx=0;exitDy=0;entryX=0;entryY=0;entryDx=0;entryDy=0;fontSize=12;defaultLabelBackgroundColor=page;labelPadding=0 4;startSize=8;endSize=8;verticalAlign=bottom;" target="lQELhedjfVEYYvNkBJxc-4" value="录入新图书">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="-135.5" y="-88.5" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="lQELhedjfVEYYvNkBJxc-6" edge="1" parent="1" source="lQELhedjfVEYYvNkBJxc-3" style="edgeStyle=none;curved=1;rounded=0;curveGeometry=1;orthogonalLoop=1;jettySize=auto;html=1;exitX=0.5;exitY=0;exitDx=0;exitDy=0;entryX=0;entryY=0.25;entryDx=0;entryDy=0;fontSize=12;defaultLabelBackgroundColor=page;labelPadding=0 4;startSize=8;endSize=8;verticalAlign=bottom;" target="lQELhedjfVEYYvNkBJxc-4" value="修改图书数量">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="-54.5" y="-27" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="lQELhedjfVEYYvNkBJxc-10" edge="1" parent="1" source="lQELhedjfVEYYvNkBJxc-3" style="edgeStyle=none;curved=1;rounded=0;curveGeometry=1;orthogonalLoop=1;jettySize=auto;html=1;exitX=1;exitY=0.25;exitDx=0;exitDy=0;entryX=0;entryY=0;entryDx=0;entryDy=0;fontSize=12;defaultLabelBackgroundColor=page;labelPadding=0 4;startSize=8;endSize=8;" target="lQELhedjfVEYYvNkBJxc-9" value="修改">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="lQELhedjfVEYYvNkBJxc-13" edge="1" parent="1" source="lQELhedjfVEYYvNkBJxc-3" style="edgeStyle=none;curved=1;rounded=0;curveGeometry=1;orthogonalLoop=1;jettySize=auto;html=1;exitX=1;exitY=0.75;exitDx=0;exitDy=0;entryX=0;entryY=0.25;entryDx=0;entryDy=0;fontSize=12;defaultLabelBackgroundColor=page;labelPadding=0 4;startSize=8;endSize=8;movable=0;resizable=0;rotatable=0;deletable=0;editable=0;locked=1;connectable=0;" target="lQELhedjfVEYYvNkBJxc-12" value="修改">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="lQELhedjfVEYYvNkBJxc-3" parent="1" style="rounded=0;whiteSpace=wrap;html=1;strokeColor=#b85450;strokeWidth=1;fontSize=13;fillColor=#f8cecc;" value="程序" vertex="1">
+          <mxGeometry height="60" width="120" x="-182" y="181" as="geometry" />
+        </mxCell>
+        <mxCell id="lQELhedjfVEYYvNkBJxc-4" parent="1" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#f8cecc;strokeColor=#b85450;" value="馆藏信息" vertex="1">
+          <mxGeometry height="142" width="204" x="191" y="-79" as="geometry" />
+        </mxCell>
+        <mxCell id="lQELhedjfVEYYvNkBJxc-8" edge="1" parent="1" source="lQELhedjfVEYYvNkBJxc-4" style="edgeStyle=none;curved=1;rounded=0;curveGeometry=1;orthogonalLoop=1;jettySize=auto;html=1;exitX=0;exitY=0.5;exitDx=0;exitDy=0;entryX=0.7;entryY=0.033;entryDx=0;entryDy=0;entryPerimeter=0;fontSize=12;defaultLabelBackgroundColor=page;labelPadding=0 4;startSize=8;endSize=8;" target="lQELhedjfVEYYvNkBJxc-3" value="查询">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="-10" y="32" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="lQELhedjfVEYYvNkBJxc-11" edge="1" parent="1" source="lQELhedjfVEYYvNkBJxc-9" style="edgeStyle=none;curved=1;rounded=0;curveGeometry=1;orthogonalLoop=1;jettySize=auto;html=1;exitX=0;exitY=0.25;exitDx=0;exitDy=0;entryX=1;entryY=0.5;entryDx=0;entryDy=0;fontSize=12;defaultLabelBackgroundColor=page;labelPadding=0 4;startSize=8;endSize=8;" target="lQELhedjfVEYYvNkBJxc-3" value="查询">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="lQELhedjfVEYYvNkBJxc-9" parent="1" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#f8cecc;strokeColor=#b85450;" value="日志" vertex="1">
+          <mxGeometry height="94" width="166" x="191" y="114" as="geometry" />
+        </mxCell>
+        <mxCell id="lQELhedjfVEYYvNkBJxc-12" parent="1" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#f8cecc;strokeColor=#b85450;" value="用户信息" vertex="1">
+          <mxGeometry height="106" width="177" x="197" y="243" as="geometry" />
+        </mxCell>
+        <mxCell id="lQELhedjfVEYYvNkBJxc-14" edge="1" parent="1" source="lQELhedjfVEYYvNkBJxc-12" style="edgeStyle=none;curved=1;rounded=0;curveGeometry=1;orthogonalLoop=1;jettySize=auto;html=1;exitX=0;exitY=0.5;exitDx=0;exitDy=0;entryX=0.942;entryY=0.975;entryDx=0;entryDy=0;entryPerimeter=0;fontSize=12;defaultLabelBackgroundColor=page;labelPadding=0 4;startSize=8;endSize=8;" target="lQELhedjfVEYYvNkBJxc-3" value="查询">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>
