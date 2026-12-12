@@ -4,6 +4,87 @@
 
 #include "MemoryRiver.hpp"
 
+const int B = 2;
+struct Node {
+    char key[65];
+    int value;
+    bool operator<(const Node& other) const {
+        int cmp = strcmp(key, other.key);
+        if (!cmp)
+            return value < other.value;
+        else
+            return cmp < 0;
+    }
+    bool operator>(const Node& other) const {
+        int cmp = strcmp(key, other.key);
+        if (!cmp)
+            return value > other.value;
+        else
+            return cmp > 0;
+    }
+};
+/*
+blocklist规则：
+相邻size加起来<=B就合并
+size>=2*B就就分裂（两个B）
+可能需要单独处理空块？
+*/
+struct Block {
+    int size;
+    int next;
+    Node a[B * 2];
+};
+
+struct Blockinfo {
+    int size;
+    int offset;
+    Node max_value;
+};
+
+class BlockList {
+   private:
+    MemoryRiver<Block, 2> river;
+    std::vector<Blockinfo> directory;
+    int head;
+    void split(int block_id) {
+        if (directory[block_id].size < B * 2)
+            return;
+        // TODO
+    }
+
+   public:
+    void insert(const Node& node) {
+        if (head == -1) {
+            Block data{1, -1, node};
+            Blockinfo info{1, river.write(data), node};
+            directory.push_back(info);
+            head = info.offset;
+            river.write_info(head, 1);
+            return;
+        }
+        int block_id = std::lower_bound(directory.begin(), directory.end(), node, [](const Blockinfo& block, const Node& node) -> bool { return block.max_value < node; }) - directory.begin();
+        if (block_id == directory.size())
+            block_id--;
+
+        Block data;
+        Blockinfo& info = directory[block_id];
+        river.read(data, info.offset);
+
+        //[0,pos-1]: keep stationary
+        //[pos,size-1]: -> [pos+1,size]
+        int pos = std::lower_bound(data.a, data.a + data.size, node) - data.a;
+        std::move_backward(data.a + pos, data.a + data.size, data.a + data.size + 1);
+        data.a[pos] = node;
+        data.size++;
+
+        info.max_value = data.a[data.size - 1];
+        info.size = data.size;
+        return split(block_id);
+    }
+    void erase(const Node& node) {}
+    void find(const Node& node) {}
+};
+
 int main() {
     std::cerr << "*" << std::endl;
     return 0;
