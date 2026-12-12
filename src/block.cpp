@@ -70,15 +70,15 @@ class BlockList {
         Blockinfo& info = directory[block_id];
         river.read(data, info.offset);
 
-        //[0,pos-1]: keep stationary
-        //[pos,size-1]: -> [pos+1,size]
-        int pos = std::lower_bound(data.a, data.a + data.size, node) - data.a;
+        int pos = std::lower_bound(data.a, data.a + data.size, node) - data.a;  //[0,pos-1]: keep stationary //[pos,size-1]: -> [pos+1,size]
         std::move_backward(data.a + pos, data.a + data.size, data.a + data.size + 1);
         data.a[pos] = node;
         data.size++;
 
         info.max_value = data.a[data.size - 1];
         info.size = data.size;
+
+        river.update(data, info.offset);
         return split(block_id);
     }
     void erase(const Node& node) {}
