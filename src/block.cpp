@@ -75,7 +75,7 @@ class BlockList {
         return true;
     }
     bool merge(int block_id, Block& data, int from) {  // 0:left 1:right
-        if (block_id < 0 || block_id >= info.size() || info[block_id].size + info[block_id + 1].size > B)
+        if (block_id < 0 || block_id + 1 >= info.size() || info[block_id].size + info[block_id + 1].size > B)
             return false;
 
         Block data_L{}, data_R{};
