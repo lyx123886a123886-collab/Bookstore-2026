@@ -119,7 +119,7 @@ class MemoryRiver {
 
 #endif  // BPT_MEMORYRIVER_HPP
 
-const int B = 200;
+const int B = 300;
 struct Node {
     char key[65];
     int value;
@@ -336,7 +336,10 @@ int main() {
         }
         if (op == "find") {
             auto ans = BB.show(key);
-            for (auto i : ans) std::cout << i << " ";
+            if (!ans.empty())
+                for (auto i : ans) std::cout << i << " ";
+            else
+                std::cout << "null";
             std::cout << std::endl;
         }
     }
