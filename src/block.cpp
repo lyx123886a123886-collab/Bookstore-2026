@@ -201,7 +201,7 @@ int main() {
         std::cin >> op;
         string index;
         std::cin >> index;
-        char key[65];
+        char key[65]{};
         strcpy(key, index.c_str());
         if (op == "insert") {
             int value;
@@ -227,3 +227,15 @@ int main() {
     }
     return 0;
 }
+/*
+sample1.in:
+8
+insert FlowersForAlgernon 1966
+insert CppPrimer 2012
+insert Dune 2021
+insert CppPrimer 2001
+find CppPrimer
+find Java
+delete Dune 2021
+find Dune
+*/
