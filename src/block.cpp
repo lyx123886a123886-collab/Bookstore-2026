@@ -62,7 +62,7 @@ class BlockList {
             assert(info[block_id].size == B * 2);
         }
 
-        Block data_L, data_R;
+        Block data_L{}, data_R{};
         std::copy(data.begin(), data.begin() + B, data_L.begin());
         std::copy(data.begin() + B, data.begin() + B * 2, data_R.begin());
         Blockinfo info_L, info_R;
@@ -77,7 +77,7 @@ class BlockList {
         if (info[block_id].size + info[block_id + 1].size > B)
             return;
 
-        Block data_L, data_R;
+        Block data_L{}, data_R{};
         if (from == 0)
             data_L = data;
         else
@@ -124,9 +124,11 @@ class BlockList {
 
         auto& [size, offset, max_value] = info[block_id];
 
-        Block data;
+        Block data{};
         data_river.read(data, offset);
         int pos = std::lower_bound(data.begin(), data.begin() + size, node) - data.begin();  //[0,pos-1]: keep stationary //[pos,size-1]: -> [pos+1,size]
+        if (pos < size && data[pos] == node)
+            return;
         std::move_backward(data.begin() + pos, data.begin() + size, data.begin() + size + 1);
         data[pos] = node;
         data_river.update(data, offset);
@@ -143,7 +145,7 @@ class BlockList {
 
         auto& [size, offset, max_value] = info[block_id];
 
-        Block data;
+        Block data{};
         data_river.read(data, offset);
         int pos = std::lower_bound(data.begin(), data.begin() + size, node) - data.begin();  //[0,pos-1]: keep stationary //[pos,size-1]: -> [pos+1,size]
         if (!(pos < size && data[pos] == node))
@@ -157,11 +159,14 @@ class BlockList {
         if (!size) {
             data_river.Delete(info[block_id].offset);
             info.erase(info.begin() + block_id);
+            return 0;
         }
         if (block_id + 1 < info.size())
             merge(block_id, data, 0);  //{block_id,block_id+1}
         if (block_id > 0)
             merge(block_id - 1, data, 1);
+
+        return 0;
     }
 };
 

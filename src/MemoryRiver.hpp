@@ -67,7 +67,7 @@ class MemoryRiver {
         file.write(bytes, sizeof(int));
     }
 
-    int begin() { return sizeof(int) * len; }
+    int begin() { return sizeof(int) * info_len; }
 
     // 在文件合适位置写入类对象t，并返回写入的位置索引index
     // 位置索引意味着当输入正确的位置索引index，在以下三个函数中都能顺利的找到目标对象进行操作
@@ -104,7 +104,7 @@ class MemoryRiver {
     void read(T* t, const int index, const int count) {
         char* bytes = reinterpret_cast<char*>(t);
         file.seekg(index);
-        file.read(bytes, sizeofT);
+        file.read(bytes, sizeofT * count);
         return;
     }
 
