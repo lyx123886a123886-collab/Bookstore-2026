@@ -25,22 +25,22 @@ struct Node {
     bool operator==(const Node& other) const { return strcmp(key, other.key) == 0 && value == other.value; }
 };
 /*
-blocklist规则：
+algorithm:
 相邻size加起来<=B就合并
 size>=2*B就就分裂（两个B）
 可能需要单独处理空块？
 空间回收：凡是涉及删除的地方，先把空间回收写上（后面补river的实现）
 
-处理原则：只有两个数据需要更新
-(1)block是临时的，要写进磁盘。
-(2)info需要在内存里面改
+实现：双文件
+data_river里面只有数据
+info_river里面：第一个int是总长度 。 剩下的存{size,offset,max_value}
+
+构建：加载infos
+析构：写入infos
+中间过程：不动infos，只动data
 
 */
-struct Block {
-    int size;
-    int next;
-    Node a[B * 2];
-};
+using Block = std::array<Node, B * 2 + 1>;
 
 struct Blockinfo {
     int size;
@@ -50,69 +50,119 @@ struct Blockinfo {
 
 class BlockList {
    private:
-    MemoryRiver<Block, 2> river;
-    std::vector<Blockinfo> directory;
-    int head;
-    void split(int block_id) {
-        if (directory[block_id].size < B * 2)
+    MemoryRiver<Block, 0> data_river;
+    MemoryRiver<Blockinfo, 1> info_river;
+    std::vector<Blockinfo> info;
+    void split(int block_id, Block& data) {
+        if (info[block_id].size < B * 2)
             return;
-        // TODO
+
+        {
+            using namespace std;
+            assert(info[block_id].size == B * 2);
+        }
+
+        Block data_L, data_R;
+        std::copy(data.begin(), data.begin() + B, data_L.begin());
+        std::copy(data.begin() + B, data.begin() + B * 2, data_R.begin());
+        Blockinfo info_L, info_R;
+        info_L = {B, info[block_id].offset, data_L[B - 1]};
+        data_river.update(data_L, info_L.offset);
+        info_R = {B, data_river.write(data_R), data_R[B - 1]};
+
+        info[block_id] = info_L;
+        info.insert(info.begin() + block_id + 1, info_R);
+    }
+    void merge(int block_id, Block& data, int from) {  // 0:left 1:right
+        if (info[block_id].size + info[block_id + 1].size > B)
+            return;
+
+        Block data_L, data_R;
+        if (from == 0)
+            data_L = data;
+        else
+            data_river.read(data_L, info[block_id].offset);
+        if (from == 1)
+            data_R = data;
+        else
+            data_river.read(data_R, info[block_id + 1].offset);
+        Blockinfo info_L = info[block_id], info_R = info[block_id + 1];
+        std::copy(data_L.begin(), data_L.begin() + info_L.size, data.begin());
+        std::copy(data_R.begin(), data_R.begin() + info_R.size, data.begin() + info_L.size);
+        Blockinfo new_info{info_L.size + info_R.size, info_L.offset, data[info_L.size + info_R.size - 1]};
+
+        data_river.update(data, new_info.offset);
+        data_river.Delete(info_L.offset ^ info_R.offset ^ new_info.offset);
+
+        info[block_id] = new_info;
+        info.erase(info.begin() + block_id + 1);
     }
 
    public:
+    BlockList(const string& data_file_name, const string& info_file_name) : data_river(data_file_name), info_river(info_file_name) {
+        int total_len;
+        info_river.get_info(total_len, 1);
+
+        info.resize(total_len);
+        info_river.read(info.data(), info_river.begin(), total_len);
+    }
+    ~BlockList() {
+        int total_len = info.size();
+        info_river.write_info(total_len, 1);
+
+        info_river.update(info.data(), info_river.begin(), total_len);
+    }
     void insert(const Node& node) {
-        if (head == -1) {
-            Block data{1, -1, {node}};
-            Blockinfo info{1, river.write(data), node};
-            directory.push_back(info);
-            head = info.offset;
-            river.write_info(head, 1);
+        if (info.empty()) {
+            Block data{node};
+            info.push_back({1, data_river.write(data), node});
             return;
         }
-        int block_id = std::lower_bound(directory.begin(), directory.end(), node, [](const Blockinfo& block, const Node& node) -> bool { return block.max_value < node; }) - directory.begin();
-        if (block_id == directory.size())
+        int block_id = std::lower_bound(info.begin(), info.end(), node, [](const Blockinfo& block, const Node& node) -> bool { return block.max_value < node; }) - info.begin();
+        if (block_id == info.size())
             block_id--;
 
-        Blockinfo& info = directory[block_id];
+        auto& [size, offset, max_value] = info[block_id];
 
         Block data;
-        river.read(data, info.offset);
-        int pos = std::lower_bound(data.a, data.a + data.size, node) - data.a;  //[0,pos-1]: keep stationary //[pos,size-1]: -> [pos+1,size]
-        std::move_backward(data.a + pos, data.a + data.size, data.a + data.size + 1);
-        data.a[pos] = node;
-        data.size++;
-        river.update(data, info.offset);
+        data_river.read(data, offset);
+        int pos = std::lower_bound(data.begin(), data.begin() + size, node) - data.begin();  //[0,pos-1]: keep stationary //[pos,size-1]: -> [pos+1,size]
+        std::move_backward(data.begin() + pos, data.begin() + size, data.begin() + size + 1);
+        data[pos] = node;
+        data_river.update(data, offset);
 
-        info.max_value = data.a[data.size - 1];
-        info.size = data.size;
+        max_value = data[size];
+        size++;
 
-        return split(block_id);
+        return split(block_id, data);
     }
     int erase(const Node& node) {  // return -1:means unfound //  return 0:means found
-        int block_id = std::lower_bound(directory.begin(), directory.end(), node, [](const Blockinfo& block, const Node& node) -> bool { return block.max_value < node; }) - directory.begin();
-        if (block_id == directory.size())
+        int block_id = std::lower_bound(info.begin(), info.end(), node, [](const Blockinfo& block, const Node& node) -> bool { return block.max_value < node; }) - info.begin();
+        if (block_id == info.size())
             return -1;
 
-        Blockinfo& info = directory[block_id];
+        auto& [size, offset, max_value] = info[block_id];
 
         Block data;
-        river.read(data, info.offset);
-        int pos = std::lower_bound(data.a, data.a + data.size, node) - data.a;  //[0,pos-1]: keep stationary //[pos,size-1]: -> [pos+1,size]
-        if (!(pos < data.size && data.a[pos] == node))
+        data_river.read(data, offset);
+        int pos = std::lower_bound(data.begin(), data.begin() + size, node) - data.begin();  //[0,pos-1]: keep stationary //[pos,size-1]: -> [pos+1,size]
+        if (!(pos < size && data[pos] == node))
             return -1;
-        std::move(data.a + pos + 1, data.a + data.size, data.a + pos);
-        data.size--;
-        river.update(data, info.offset);
+        std::move(data.begin() + pos + 1, data.begin() + size, data.begin() + pos);
+        data_river.update(data, offset);
 
-        if (data.size)
-            info.max_value = data.a[data.size - 1];
-        info.size--;
+        if (--size)
+            max_value = data[size - 1];
 
-        if (!data.size) {
-            directory.erase(directory.begin() + block_id);
-                }
+        if (!size) {
+            data_river.Delete(info[block_id].offset);
+            info.erase(info.begin() + block_id);
+        }
+        if (block_id + 1 < info.size())
+            merge(block_id, data, 0);  //{block_id,block_id+1}
+        if (block_id > 0)
+            merge(block_id - 1, data, 1);
     }
-    void find(const Node& node) {}
 };
 
 int main() {
