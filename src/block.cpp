@@ -170,7 +170,7 @@ class BlockList {
     }
     std::vector<int> show(const char key[]) {
         Node node;
-        std::copy(key, key + 65, node.key);
+        std::strcpy(node.key, key);
         node.value = -1;  //!
         int block_id = std::lower_bound(info.begin(), info.end(), node, [](const Blockinfo& block, const Node& node) -> bool { return block.max_value < node; }) - info.begin();
 
@@ -193,5 +193,37 @@ class BlockList {
 
 int main() {
     std::cerr << "*" << std::endl;
+    int Q;
+    std::cin >> Q;
+    BlockList BB("data_file", "info_file");
+    while (Q--) {
+        std::string op;
+        std::cin >> op;
+        string index;
+        std::cin >> index;
+        char key[65];
+        strcpy(key, index.c_str());
+        if (op == "insert") {
+            int value;
+            std::cin >> value;
+            Node node;
+            strcpy(node.key, key);
+            node.value = value;
+            BB.insert(node);
+        }
+        if (op == "delete") {
+            int value;
+            std::cin >> value;
+            Node node;
+            strcpy(node.key, key);
+            node.value = value;
+            BB.erase(node);
+        }
+        if (op == "find") {
+            auto ans = BB.show(key);
+            for (auto i : ans) std::cout << i << " ";
+            std::cout << std::endl;
+        }
+    }
     return 0;
 }
