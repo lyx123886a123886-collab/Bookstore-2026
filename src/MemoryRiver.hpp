@@ -1,3 +1,10 @@
+/*
+我的想法是：
+双文件
+一个文件存数据
+一个文件存索引
+所以river需要魔改一下，需要支持批量写入和批量写出
+*/
 #ifndef BPT_MEMORYRIVER_HPP
 #define BPT_MEMORYRIVER_HPP
 
@@ -79,6 +86,14 @@ class MemoryRiver {
         file.close();
         return;
     }
+    void update_int(int& t, const int index, const int offset) {
+        file.open(file_name, std::ios::in | std::ios::out | std::ios::binary);
+        char* bytes = reinterpret_case<char*>(&t);
+        file.seekp(index + offset);
+        file.write(bytes, sizeof(int));
+        file.close();
+        return;
+    }
 
     // 读出位置索引index对应的T对象的值并赋值给t，保证调用的index都是由write函数产生
     void read(T& t, const int index) {
@@ -86,6 +101,14 @@ class MemoryRiver {
         char* bytes = reinterpret_cast<char*>(&t);
         file.seekg(index);
         file.read(bytes, sizeofT);
+        file.close();
+        return;
+    }
+    void read_int(int& t, const int index, const int offset) {
+        file.open(file_name, std::ios::in | std::ios::out | std::ios::binary);
+        char* bytes = reinterpret_case<char*>(&t);
+        file.seekg(index + offset);
+        file.read(bytes, sizeof(int));
         file.close();
         return;
     }
