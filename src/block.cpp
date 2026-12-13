@@ -23,6 +23,7 @@ struct Node {
             return cmp > 0;
     }
     bool operator==(const Node& other) const { return strcmp(key, other.key) == 0 && value == other.value; }
+    bool same_key(const Node& other) const { return strcmp(key, other.key) == 0; }
 };
 /*
 algorithm:
@@ -166,6 +167,27 @@ class BlockList {
             data_river.update(data, offset);
 
         return 0;
+    }
+    std::vector<int> show(const char key[]) {
+        Node node;
+        std::copy(key, key + 65, node.key);
+        node.value = -1;  //!
+        int block_id = std::lower_bound(info.begin(), info.end(), node, [](const Blockinfo& block, const Node& node) -> bool { return block.max_value < node; }) - info.begin();
+
+        std::vector<int> ret{};
+
+        while (block_id < info.size()) {
+            auto& [size, offset, max_value] = info[block_id];
+            Block data{};
+            data_river.read(data, offset);
+            int idx = std::lower_bound(data.begin(), data.begin() + size, node) - data.begin();
+            while (idx < size && data[idx].same_key(node)) ret.push_back(data[idx++].value);
+            if (idx != size)
+                break;
+            else
+                block_id++;
+        }
+        return ret;
     }
 };
 
