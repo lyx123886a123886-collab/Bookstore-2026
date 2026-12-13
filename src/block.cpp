@@ -53,9 +53,9 @@ class BlockList {
     MemoryRiver<Block, 0> data_river;
     MemoryRiver<Blockinfo, 1> info_river;
     std::vector<Blockinfo> info;
-    void split(int block_id, Block& data) {
+    bool split(int block_id, Block& data) {
         if (info[block_id].size < B * 2)
-            return;
+            return false;
 
         {
             using namespace std;
@@ -72,10 +72,11 @@ class BlockList {
 
         info[block_id] = info_L;
         info.insert(info.begin() + block_id + 1, info_R);
+        return true;
     }
-    void merge(int block_id, Block& data, int from) {  // 0:left 1:right
-        if (info[block_id].size + info[block_id + 1].size > B)
-            return;
+    bool merge(int block_id, Block& data, int from) {  // 0:left 1:right
+        if (block_id < 0 || block_id >= info.size() || info[block_id].size + info[block_id + 1].size > B)
+            return false;
 
         Block data_L{}, data_R{};
         if (from == 0)
@@ -96,6 +97,7 @@ class BlockList {
 
         info[block_id] = new_info;
         info.erase(info.begin() + block_id + 1);
+        return true;
     }
 
    public:
@@ -131,12 +133,12 @@ class BlockList {
             return;
         std::move_backward(data.begin() + pos, data.begin() + size, data.begin() + size + 1);
         data[pos] = node;
-        data_river.update(data, offset);
 
         max_value = data[size];
         size++;
 
-        return split(block_id, data);
+        if (!split(block_id, data))
+            data_river.update(data, offset);
     }
     int erase(const Node& node) {  // return -1:means unfound //  return 0:means found
         int block_id = std::lower_bound(info.begin(), info.end(), node, [](const Blockinfo& block, const Node& node) -> bool { return block.max_value < node; }) - info.begin();
@@ -151,7 +153,6 @@ class BlockList {
         if (!(pos < size && data[pos] == node))
             return -1;
         std::move(data.begin() + pos + 1, data.begin() + size, data.begin() + pos);
-        data_river.update(data, offset);
 
         if (--size)
             max_value = data[size - 1];
@@ -161,10 +162,8 @@ class BlockList {
             info.erase(info.begin() + block_id);
             return 0;
         }
-        if (block_id + 1 < info.size())
-            merge(block_id, data, 0);  //{block_id,block_id+1}
-        if (block_id > 0)
-            merge(block_id - 1, data, 1);
+        if (!(merge(block_id, data, 0) || merge(block_id - 1, data, 1)))
+            data_river.update(data, offset);
 
         return 0;
     }
