@@ -1,8 +1,7 @@
 #ifndef BPT_MEMORYRIVER_HPP
 #define BPT_MEMORYRIVER_HPP
 
-#include <filesystem>
-#include <fstream>
+#include <bits/stdc++.h>
 
 namespace MEMORYRIVER {
 using std::fstream;
@@ -42,8 +41,7 @@ class MemoryRiver {
 
     // 读出第n个int的值赋给tmp，1_base
     void get_info(int& tmp, int n) {
-        if (n < 1 || n > info_len)
-            return;
+        assert(1 <= n && n <= info_len);
 
         file.seekg((n - 1) * sizeof(int));
         char* bytes = reinterpret_cast<char*>(&tmp);
@@ -52,8 +50,7 @@ class MemoryRiver {
 
     // 将tmp写入第n个int的位置，1_base
     void write_info(int tmp, int n) {
-        if (n < 1 || n > info_len)
-            return;
+        assert(1 <= n && n <= info_len);
 
         file.seekp((n - 1) * sizeof(int));
         char* bytes = reinterpret_cast<char*>(&tmp);
@@ -75,12 +72,14 @@ class MemoryRiver {
 
     // 用t的值更新位置索引index对应的对象，保证调用的index都是由write函数产生
     void update(T& t, const int index) {
+        assert(index >= 0);
         char* bytes = reinterpret_cast<char*>(&t);
         file.seekp(index);
         file.write(bytes, sizeofT);
         return;
     }
     void update(T* t, const int index, const int count) {
+        assert(index >= 0 && count >= 0);
         char* bytes = reinterpret_cast<char*>(t);
         file.seekp(index);
         file.write(bytes, sizeofT * count);
@@ -89,12 +88,14 @@ class MemoryRiver {
 
     // 读出位置索引index对应的T对象的值并赋值给t，保证调用的index都是由write函数产生
     void read(T& t, const int index) {
+        assert(index >= 0);
         char* bytes = reinterpret_cast<char*>(&t);
         file.seekg(index);
         file.read(bytes, sizeofT);
         return;
     }
     void read(T* t, const int index, const int count) {
+        assert(index >= 0 && count >= 0);
         char* bytes = reinterpret_cast<char*>(t);
         file.seekg(index);
         file.read(bytes, sizeofT * count);

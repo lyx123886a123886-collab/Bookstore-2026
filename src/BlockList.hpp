@@ -91,7 +91,7 @@ class BlockList {
     }
 
    public:
-    BlockList(const string& data_file_name, const string& info_file_name) : data_river(data_file_name), info_river(info_file_name) {
+    explicit BlockList(const string& file_name) : data_river("data_" + file_name), info_river("info_" + file_name) {
         int total_len;
         info_river.get_info(total_len, 1);
 
@@ -159,7 +159,7 @@ class BlockList {
 
         return 0;
     }
-    vector<int> show(const string& key) {
+    vector<int> find(const string& key) {
         Node node(key, -1);
         int block_id = lower_bound(info.begin(), info.end(), node, [](const Blockinfo& block, const Node& node) -> bool { return block.max_value < node; }) - info.begin();
 
@@ -175,6 +175,14 @@ class BlockList {
                 break;
             else
                 block_id++;
+        }
+        return ret;
+    }
+    vector<int> show_all() {
+        for (auto& [size, offset, max_value] : info) {
+            Block data{};
+            data_river.read(data, offset);
+            for (int idx = 0; idx < size; ++idx) ret.push_back(data[idx++].value);
         }
         return ret;
     }
