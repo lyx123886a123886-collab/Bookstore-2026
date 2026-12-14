@@ -75,14 +75,13 @@ class AccountManager {
         if (find_offset_by_ID(ID) != -1)
             return -1;
         create_user(ID, password, 1, username);
+        return 0;
     }
     int del(const string& ID) {
-        // if(login_count[ID])
         int offset = find_offset_by_ID(ID);
         if (offset == -1)
             return -1;
-        int count = login_count[offset];
-        if (count)
+        if (login_count.find(offset) != login_count.end())
             return -1;
         ID_map.erase(ID, offset);
         return 0;
@@ -91,7 +90,11 @@ class AccountManager {
         if (sessions.empty())
             return -1;
         int offset = sessions.back().user_offset;
-        login_count[offset]--;
+        {
+            auto it = login_count.find(offset);
+            if (!--(*it).second)
+                login_count.erase(it);
+        }
         sessions.pop_back();
         return 0;
     }
