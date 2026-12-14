@@ -4,6 +4,8 @@
 
 #include "MemoryRiver.hpp"
 
+#pragma once
+
 namespace BLOCKLIST {
 using namespace std;
 template <const int Maxlen = 64>

@@ -44,7 +44,7 @@ flowchart TD
 | `AccountManager.hpp/.cpp` | 处理 `su`、`logout`、`register`、`passwd`、`useradd`、`delete` |
 | `BookManager.hpp/.cpp` | 处理 `show`、`buy`、`select`、`modify`、`import`，管理书和几个 `map`。 |
 | `Ledger.hpp/.cpp` | 交易和操作。处理 `show finance`、`report finance`、`report employee`、`log` |
-| `BlockList.hpp/.cpp`、`MemoryRiver.hpp` | 就是文件读写类和 `map`。 |
+| `BlockList.hpp` `MemoryRiver.hpp` | 就是文件读写类和 `map`。 |
 
 ## 4. 数据库设计
 
@@ -113,7 +113,7 @@ flowchart TD
 
 目前 `BlockList` 在析构时才把块目录写回文件，**如果需要写那个容错的 `bonus`，需要大改，但问题不大**
 
-严格来讲，我的 `BlockList` 不是真正的 `BlockList`，其实是一个只有两层的B+树。**我有时间的话，把这个多嵌套几层，复杂度就是1log 了。不会很难写的**
+严格来讲，我的 `BlockList` 不是真正的 `BlockList`，而是一个只有两层的B+树。**我有时间的话，把这个多嵌套几层，复杂度就是1log 了。不会很难写的**
 
 金额单位是分，**输出注意下**
 
