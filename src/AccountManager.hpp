@@ -53,7 +53,7 @@ class AccountManager {
     }
 
    public:
-    AccountManager() : ID_map("ID_map"), user_river("Users") {
+    AccountManager() : user_river("Users"), ID_map("ID_map") {
         if (find_offset_by_ID("root") == -1)
             create_user("root", "sjtu", 7, "lyx123886a123886");
     }
