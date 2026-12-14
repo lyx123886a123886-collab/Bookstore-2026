@@ -15,9 +15,9 @@ User信息：ID,username,password。这些东西存文件。
 */
 
 struct User {
-    char ID[31];
-    char username[31];
-    char password[31];
+    char ID[31]{};
+    char username[31]{};
+    char password[31]{};
     int privilege;
 };
 
@@ -41,9 +41,76 @@ class AccountManager {
         else
             return offsets[0];
     }
+    int create_user(const string& ID, const string& password, const int& privilege, const string& username) {  // return the offset//must be valid
+        User user;
+        strcpy(user.ID, ID.c_str());
+        strcpy(user.password, password.c_str());
+        strcpy(user.username, username.c_str());
+        user.privilege = privilege;
+        int offset = user_river.write(user);
+        ID_map.insert(ID, offset);
+        return offset;
+    }
 
    public:
-    AccountManager() : ID_map("ID_map"), user_river("Users") {}
-    int su(const string& ID, const string& password) {}
-    void
+    AccountManager() : ID_map("ID_map"), user_river("Users") {
+        if (find_offset_by_ID("root") == -1)
+            create_user("root", "sjtu", 7, "lyx123886a123886");
+    }
+    int current_privilege() { return sessions.empty() ? 0 : sessions.back().privilege; }
+    int su(const string& ID, const string& password) {
+        int offset = find_offset_by_ID(ID);
+        if (offset == -1)
+            return -1;
+        User user;
+        user_river.read(user, offset);
+        if (password.empty() && current_privilege() <= user.privilege || !password.empty() && strcmp(user.password, password.c_str()) != 0)
+            return -1;  // not match!
+
+        login_count[offset]++;
+        sessions.push_back({offset, -1, user.privilege});
+        return 0;
+    }
+    int reg(const string& ID, const string& password, const string& username) {
+        if (find_offset_by_ID(ID) != -1)
+            return -1;
+        create_user(ID, password, 1, username);
+    }
+    int del(const string& ID) {
+        // if(login_count[ID])
+        int offset = find_offset_by_ID(ID);
+        if (offset == -1)
+            return -1;
+        int count = login_count[offset];
+        if (count)
+            return -1;
+        ID_map.erase(ID, offset);
+        return 0;
+    }
+    int logout() {
+        if (sessions.empty())
+            return -1;
+        int offset = sessions.back().user_offset;
+        login_count[offset]--;
+        sessions.pop_back();
+        return 0;
+    }
+    int passwd(const string& ID, const string& current_password, const string& new_password) {
+        int offset = find_offset_by_ID(ID);
+        if (offset == -1)
+            return -1;
+        User user;
+        user_river.read(user, offset);
+        if (current_password.empty() && current_privilege() < 7 || !current_password.empty() && strcmp(user.password, current_password.c_str()) != 0)
+            return -1;
+        strcpy(user.password, new_password.c_str());
+        user_river.update(user, offset);
+        return 0;
+    }
+    int useradd(const string& ID, const string& password, const int& privilege, const string& username) {
+        if (find_offset_by_ID(ID) != -1 || privilege >= current_privilege())
+            return -1;
+        create_user(ID, password, privilege, username);
+        return 0;
+    }
 };
