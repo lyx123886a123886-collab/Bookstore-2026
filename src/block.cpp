@@ -119,7 +119,7 @@ class MemoryRiver {
 
 #endif  // BPT_MEMORYRIVER_HPP
 
-const int B = 300;
+const int B = 255;
 struct Node {
     char key[65];
     int value;

@@ -1,11 +1,3 @@
-/*
-我的想法是：
-双文件
-一个文件存数据
-一个文件存索引
-所以river需要魔改一下，需要支持批量写入和批量写出
-并且，我还需要改变一下文件打开/关闭的顺序
-*/
 #ifndef BPT_MEMORYRIVER_HPP
 #define BPT_MEMORYRIVER_HPP
 
