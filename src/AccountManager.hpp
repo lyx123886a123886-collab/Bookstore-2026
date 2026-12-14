@@ -59,12 +59,11 @@ class AccountManager {
     }
     int current_privilege() const { return sessions.empty() ? 0 : sessions.back().privilege; }
     int current_select() const { return sessions.empty() ? -1 : sessions.back().select; }
-    string current_ID() const {
+    string current_ID() {
         if (sessions.empty())
-            return "Guest";
+            return "";
         User user;
-        int offset = sessions.back().user_offset;
-        user_river.read(user, offset);
+        user_river.read(user, sessions.back().user_offset);
         return user.ID;
     }
     void set_select(const int& select) {
