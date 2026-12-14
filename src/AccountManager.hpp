@@ -59,6 +59,19 @@ class AccountManager {
     }
     int current_privilege() const { return sessions.empty() ? 0 : sessions.back().privilege; }
     int current_select() const { return sessions.empty() ? -1 : sessions.back().select; }
+    string current_ID() const {
+        if (sessions.empty())
+            return "Guest";
+        User user;
+        int offset = sessions.back().user_offset;
+        user_river.read(user, offset);
+        return user.ID;
+    }
+    void set_select(const int& select) {
+        assert(!sessions.empty());
+        sessions.back().select = select;
+    }
+
     int su(const string& ID, const string& password) {
         int offset = find_offset_by_ID(ID);
         if (offset == -1)
