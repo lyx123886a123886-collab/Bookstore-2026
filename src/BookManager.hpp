@@ -83,13 +83,18 @@ class BookManager {
         long long cost = Quantity * book.price;
         return cost;
     }
-    void import(const int& offset, const long long& Quantity) {
+    int import(const int& offset, const long long& Quantity) {
+        if (offset == -1)
+            return -1;
         Book book;
         book_river.read(book, offset);
         book.quantity += Quantity;
         book_river.update(book, offset);
+        return 0;
     }
     int modify(const int& offset, const BookChange& update) {
+        if (offset == -1)
+            return -1;
         auto& [ISBN, name, author, keyword, price] = update;
         if (!ISBN.empty() && !ISBN_map.find(ISBN).empty())
             return -1;
