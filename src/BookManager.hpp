@@ -71,7 +71,7 @@ class BookManager {
     }
     long long buy(const string& ISBN, const long long& Quantity) {
         int offset = find_offset_by_ISBN(ISBN);
-        if (offset == -1)
+        if (offset == -1 || Quantity <= 0)
             return -1;  //"Invalid"
         Book book;
         book_river.read(book, offset);
@@ -84,7 +84,7 @@ class BookManager {
         return cost;
     }
     int import(const int& offset, const long long& Quantity) {
-        if (offset == -1)
+        if (offset == -1 || Quantity <= 0)
             return -1;
         Book book;
         book_river.read(book, offset);
