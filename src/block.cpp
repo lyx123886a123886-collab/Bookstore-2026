@@ -4,10 +4,10 @@
 
 #include "MemoryRiver.hpp"
 
+namespace BlockList {
+using namespace std;
 template <const int Maxlen = 64>
 class BlockList {
-    using namespace std;
-
    private:
     struct Node {
         char key[Maxlen + 1];
@@ -28,8 +28,8 @@ class BlockList {
         }
         bool operator==(const Node& other) const { return strcmp(key, other.key) == 0 && value == other.value; }
         bool same_key(const Node& other) const { return strcmp(key, other.key) == 0; }
-        Node() = defalt();
-        Node(const string& _key, const int& _value) value(_value) { strcpy(key, _key.c_str()); }
+        Node() = defalt;
+        Node(const string& _key, const int& _value) : value(_value) { strcpy(key, _key.c_str()); }
     };
     static constexpr int B = 255;
     struct Blockinfo {
@@ -188,6 +188,7 @@ int main() {
         string op;
         cin >> op;
         string index;
+        cin >> index;
         if (op == "insert") {
             int value;
             cin >> value;
@@ -209,6 +210,8 @@ int main() {
     }
     return 0;
 }
+};  // namespace BlockList
+using namespace BlockList;
 /*
 sample1.in:
 8
