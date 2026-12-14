@@ -42,7 +42,7 @@ flowchart TD
 | `main.cpp`、`Bookstore.hpp/.cpp` | `run` 读入指令，`execute` 根据指令类型调用下面几个模块 |
 | `Parser.hpp/.cpp` | 检查格式，拆出指令和参数。需要保留参数有没有出现，例如 `show finance` 和 `show finance 0` 含义不同 |
 | `AccountManager.hpp/.cpp` | 处理 `su`、`logout`、`register`、`passwd`、`useradd`、`delete` |
-| `BookManager.hpp/.cpp` | 处理 `show`、`buy`、`select`、`modify`、`import`，管理书和几个 `map`。 |
+| `BookManager.hpp` | 处理 `show`、`buy`、`select`、`modify`、`import`，管理书和几个 `map`。 |
 | `Ledger.hpp/.cpp` | 交易和操作。处理 `show finance`、`report finance`、`report employee`、`log` |
 | `BlockList.hpp` `MemoryRiver.hpp` | 就是文件读写类和 `map`。 |
 

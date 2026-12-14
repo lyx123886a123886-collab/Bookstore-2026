@@ -149,7 +149,7 @@ class BookManager {
             book_river.read(book, offset);
             books.push_back(book);
         }
-        sort(books.begin(), books.end(), [&](auto book1, auto book2) { return strcpy(book1.ISBN, book2.ISBN) < 0; });
+        sort(books.begin(), books.end(), [](const Book& book1, const Book& book2) { return strcmp(book1.ISBN, book2.ISBN) < 0; });
         return books;
     }
 };
