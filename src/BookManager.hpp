@@ -10,6 +10,7 @@ Book:单独存储
 四个map
 */
 
+namespace BOOKMANAGER {
 using namespace std;
 
 struct Book {
@@ -142,3 +143,8 @@ class BookManager {
         return books;
     }
 };
+};  // namespace BOOKMANAGER
+
+using BOOKMANAGER::Book;
+using BOOKMANAGER::BookChange;
+using BOOKMANAGER::BookManager;
