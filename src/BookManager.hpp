@@ -48,6 +48,8 @@ class BookManager {
         return ret.empty() ? -1 : ret[0];
     }
     vector<string> dump(string str) {
+        if (str.empty())
+            return {};
         str.push_back('|');
         vector<string> ret;
         for (auto beg = str.begin(), div = find(beg, str.end(), '|'); div != str.end(); beg = next(div), div = find(beg, str.end(), '|')) ret.push_back(string(beg, div));
