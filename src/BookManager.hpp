@@ -27,7 +27,7 @@ struct BookChange {
     string name;
     string author;
     string keyword;
-    long long price;
+    long long price = -1;
 };
 /*
 Parser时：
