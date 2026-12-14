@@ -48,7 +48,8 @@ class BookManager {
         assert(ret.size() <= 1);
         return ret.empty() ? -1 : ret[0];
     }
-    vector<string> dump(const string& str) {
+    vector<string> dump(string str) {
+        str.push_back('|');
         vector<string> ret;
         for (auto beg = str.begin(), div = find(beg, str.end(), '|'); div != str.end(); beg = next(div), div = find(beg, str.end(), '|')) ret.push_back(string(beg, div));
         return ret;
