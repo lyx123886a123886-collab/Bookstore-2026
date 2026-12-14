@@ -28,7 +28,6 @@ struct BookChange {
     string author;
     string keyword;
     long long price;
-    long long quantity;
 };
 /*
 Parser时：
@@ -88,10 +87,12 @@ class BookManager {
         book.quantity += Quantity;
         book_river.update(book, offset);
     }
-    void modify(const int& offset, const BookChange& update) {
+    int modify(const int& offset, const BookChange& update) {
+        auto& [ISBN, name, author, keyword, price] = update;
+        if (!ISBN.empty() && !ISBN_map.find(ISBN).empty())
+            return -1;
         Book book;
         book_river.read(book, offset);
-        auto& [ISBN, name, author, keyword, price, quantity] = update;
         if (ISBN != "") {
             string old_ISBN = book.ISBN;
             if (!old_ISBN.empty())
@@ -116,12 +117,19 @@ class BookManager {
         if (keyword != "") {
             string old_keyword = book.keyword;
             auto old_keywords = dump(old_keyword);
-            for (auto key : old_keywords) assert(keyword_map.erase(key, offset) != -1);
+            for (auto key : old_keywords) {
+                int valid = keyword_map.erase(key, offset);
+                assert(valid != -1);
+            }
             strcpy(book.keyword, keyword.c_str());
             auto keywords = dump(keyword);
             for (auto key : keywords) keyword_map.insert(key, offset);
         }
+        if (price != -1) {
+            book.price = price;
+        }
         book_river.update(book, offset);
+        return 0;
     }
     vector<Book> show(const string& type, const string& key) {
         vector<int> offsets;
@@ -141,6 +149,7 @@ class BookManager {
             book_river.read(book, offset);
             books.push_back(book);
         }
+        sort(books.begin(), books.end(), [&](auto book1, auto book2) { return strcpy(book1.ISBN, book2.ISBN) < 0; });
         return books;
     }
 };
