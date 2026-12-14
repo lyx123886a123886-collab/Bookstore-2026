@@ -5,6 +5,7 @@
 
 #pragma once
 
+namespace ACCOUNTMANAER {
 using namespace std;
 
 /*
@@ -130,3 +131,5 @@ class AccountManager {
         return 0;
     }
 };
+};  // namespace ACCOUNTMANAER
+using ACCOUNTMANAER::AccountManager;
