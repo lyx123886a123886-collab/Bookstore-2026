@@ -179,10 +179,11 @@ class BlockList {
         return ret;
     }
     vector<int> show_all() {
+        vector<int> ret;
         for (auto& [size, offset, max_value] : info) {
             Block data{};
             data_river.read(data, offset);
-            for (int idx = 0; idx < size; ++idx) ret.push_back(data[idx++].value);
+            for (int idx = 0; idx < size; ++idx) ret.push_back(data[idx].value);
         }
         return ret;
     }
