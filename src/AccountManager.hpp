@@ -57,7 +57,8 @@ class AccountManager {
         if (find_offset_by_ID("root") == -1)
             create_user("root", "sjtu", 7, "lyx123886a123886");
     }
-    int current_privilege() { return sessions.empty() ? 0 : sessions.back().privilege; }
+    int current_privilege() const { return sessions.empty() ? 0 : sessions.back().privilege; }
+    int current_select() const { return sessions.empty() ? -1 : sessions.back().select; }
     int su(const string& ID, const string& password) {
         int offset = find_offset_by_ID(ID);
         if (offset == -1)
