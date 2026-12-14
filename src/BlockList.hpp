@@ -4,7 +4,7 @@
 
 #include "MemoryRiver.hpp"
 
-namespace BlockList {
+namespace BLOCKLIST {
 using namespace std;
 template <const int Maxlen = 64>
 class BlockList {
@@ -28,7 +28,7 @@ class BlockList {
         }
         bool operator==(const Node& other) const { return strcmp(key, other.key) == 0 && value == other.value; }
         bool same_key(const Node& other) const { return strcmp(key, other.key) == 0; }
-        Node() = defalt;
+        Node() = default;
         Node(const string& _key, const int& _value) : value(_value) { strcpy(key, _key.c_str()); }
     };
     static constexpr int B = 255;
@@ -177,50 +177,5 @@ class BlockList {
         return ret;
     }
 };
-
-int main() {
-    using namespace std;
-    cerr << "*" << endl;
-    int Q;
-    cin >> Q;
-    BlockList BB("data_file", "info_file");
-    while (Q--) {
-        string op;
-        cin >> op;
-        string index;
-        cin >> index;
-        if (op == "insert") {
-            int value;
-            cin >> value;
-            BB.insert(index, value);
-        }
-        if (op == "delete") {
-            int value;
-            cin >> value;
-            BB.erase(index, value);
-        }
-        if (op == "find") {
-            auto ans = BB.show(index);
-            if (!ans.empty())
-                for (auto i : ans) cout << i << " ";
-            else
-                cout << "null";
-            cout << endl;
-        }
-    }
-    return 0;
-}
-};  // namespace BlockList
-using namespace BlockList;
-/*
-sample1.in:
-8
-insert FlowersForAlgernon 1966
-insert CppPrimer 2012
-insert Dune 2021
-insert CppPrimer 2001
-find CppPrimer
-find Java
-delete Dune 2021
-find Dune
-*/
+}  // namespace BLOCKLIST
+using BLOCKLIST::BlockList;
