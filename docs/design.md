@@ -40,10 +40,10 @@ flowchart TD
 | 文件 | 主要类和职责 |
 | --- | --- |
 | `main.cpp`、`Bookstore.hpp/.cpp` | `run` 读入指令，`execute` 根据指令类型调用下面几个模块 |
-| `Parser.hpp/.cpp` | 检查格式，拆出指令和参数。需要保留参数有没有出现，例如 `show finance` 和 `show finance 0` 含义不同 |
-| `AccountManager.hpp/.cpp` | 处理 `su`、`logout`、`register`、`passwd`、`useradd`、`delete` |
+| `Parser.hpp` | 检查格式，拆出指令和参数。需要保留参数有没有出现，例如 `show finance` 和 `show finance 0` 含义不同 |
+| `AccountManager.hpp` | 处理 `su`、`logout`、`register`、`passwd`、`useradd`、`delete` |
 | `BookManager.hpp` | 处理 `show`、`buy`、`select`、`modify`、`import`，管理书和几个 `map`。 |
-| `Ledger.hpp/.cpp` | 交易和操作。处理 `show finance`、`report finance`、`report employee`、`log` |
+| `Ledger.hpp` | 交易和操作。处理 `show finance`、`report finance`、`report employee`、`log` |
 | `BlockList.hpp` `MemoryRiver.hpp` | 就是文件读写类和 `map`。 |
 
 ## 4. 数据库设计
@@ -129,17 +129,47 @@ flowchart TD
 
 
 
-### 关于合法性检查的约定
+### 关于合法性检查的约定&开发过程中的思考
 
 invalid统一用-1表示
 
 一般地，用户ID非空。**但注意，我的AccountManager里面，current_ID可能是空，代表游客**
 
-Parser 检查只依赖输入的合法性。
-run 检查指令所需的最低权限。
+
+
 各模块检查依赖当前系统状态的合法性。
 
-**重复无所谓，能做合法性检查的地方就做吧**
+Parser 检查只依赖输入的合法性。(**关键字格式正确，没有重复，也在Parser检查**)
+run 检查指令所需的最低权限。
 
 
 
+**关于select图书：这里比较麻烦。不可以存储ISBN，因为会更改！所以存储offset，需要先调用BookManager得到offset，然后把offset存储到AccountManager之中**
+
+
+
+**日志很麻烦**
+
+
+
+我回来开始写Ledger。我说一下我的基本框架：
+
+
+
+show finance和report finance需要用到：每一笔交易的ISBN(当时直接存储，涉及import的时候需要在BookManager里面根据offset查出来ISBN)。
+
+
+
+report employee和log：我这里想偷懒，只需要记录user_id和指令原文，特别地，如果是buy或者import，单独记录一下收支。前者需要根据Employee分类，后者不需要。
+
+
+
+日志这里主要麻烦的是：和外界的接口。这里，我们要让Transaction和Operation独立！
+
+可以这么做：
+
+每一次run，都会更新Operation。需要传入user_id和money（=0:means 非财政,>0是buy，<0是import）
+
+每一次run，只有import或者buy才更新transaction，传入user_id，ISBN，Type，money
+
+**单条指令可能非常长！Parser要把它的多余空格（以及末尾的回车）去掉！后面只用Parser的结果**

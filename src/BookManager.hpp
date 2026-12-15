@@ -58,6 +58,11 @@ class BookManager {
 
    public:
     BookManager() : ISBN_map("ISBN_map"), name_map("name_map"), author_map("author_map"), keyword_map("keyword_map"), book_river("Books") {}
+    string find_ISBN_by_offset(const int& offset) {
+        Book book;
+        book_river.read(book, offset);
+        return book.ISBN;
+    }
     int select(const string& ISBN) {
         int offset = find_offset_by_ISBN(ISBN);
         if (offset != -1)
