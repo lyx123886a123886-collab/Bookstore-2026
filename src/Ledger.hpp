@@ -118,7 +118,7 @@ class Ledger {
         vector<Transaction> transactions(total);
         transaction_river.read(transactions.data(), transaction_river.begin(), total);
         for (int idx = 1; idx <= total; ++idx) {
-            Transaction transaction = transactions[idx];
+            Transaction transaction = transactions[idx - 1];
             // Transaction transaction;
             // transaction_river.read(transaction, transaction_river.begin() + sizeof(Transaction) * (idx - 1));
             cout << "[" << idx << "] ";
@@ -139,7 +139,7 @@ class Ledger {
         for (int idx = 1; idx <= total; ++idx) {
             // Operation operation;
             // operation_river.read(operation, operation_river.begin() + sizeof(Operation) * (idx - 1));
-            Operation operation = operations[idx];
+            Operation operation = operations[idx - 1];
             cout << "[" << operation.user_id << "] ";
             cout << operation.command;
             if (operation.finance)
@@ -157,7 +157,7 @@ class Ledger {
         for (int idx = 1; idx <= total; ++idx) {
             // Operation operation;
             // operation_river.read(operation, operation_river.begin() + sizeof(Operation) * (idx - 1));
-            Operation operation = operations[idx];
+            Operation operation = operations[idx - 1];
             if (operation.privilege != 3)
                 continue;  // notice ,only collect employee!
             string line;
