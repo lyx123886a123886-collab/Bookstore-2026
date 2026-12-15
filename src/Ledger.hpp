@@ -24,10 +24,14 @@ struct Operation {
     long long finance;  //
 };
 
-string FEN(long long number) {
-    string str;
+string FEN(long long number, const int& see_flag = 0) {
+    string str, flag = (number > 0) ? "+" : "-";
     while (number) str.push_back('0' + number % 10), number /= 10;
     while (str.length() < 3) str.push_back('0');
+
+    if (see_flag)
+        str += flag;
+
     reverse(str.begin(), str.end());
     string ret(str.begin(), str.end() - 2);
     ret.push_back('.');
@@ -138,7 +142,7 @@ class Ledger {
             cout << "[" << operation.user_id << "] ";
             cout << operation.command;
             if (operation.finance)
-                cout << "   " << FEN(operation.finance);
+                cout << "   " << FEN(operation.finance, 1);
             cout << "\n";
         }
         return;
@@ -158,7 +162,7 @@ class Ledger {
             string line;
             line += string(operation.command);
             if (operation.finance)
-                line += "   " + FEN(operation.finance);
+                line += "   " + FEN(operation.finance, 1);
             user_id_map[string(operation.user_id)].push_back(line);
         }
         for (auto [user_id, lines] : user_id_map) {
