@@ -90,12 +90,12 @@ class Ledger {
         // return {1 -> valid ; 0 -> empty ; -1 -> invalid}
         int total;
         transaction_river.get_info(total, 1);
+        if (count == 0)
+            return 0;
         if (count == -1)
             count = total;
         if (count > total)
             return -1;
-        if (count == 0)
-            return 0;
 
         income = expense = 0;
         if (total) {
