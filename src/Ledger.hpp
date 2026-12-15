@@ -4,6 +4,7 @@
 
 #pragma once
 
+namespace LEDGER {
 using namespace std;
 
 struct Transaction {
@@ -174,3 +175,5 @@ class Ledger {
         return;
     }
 };
+};  // namespace LEDGER
+using LEDGER::Ledger;
