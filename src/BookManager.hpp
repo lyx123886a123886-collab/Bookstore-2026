@@ -167,6 +167,6 @@ class BookManager {
 };
 };  // namespace BOOKMANAGER
 
-using BOOKMANAGER::Book;
-using BOOKMANAGER::BookChange;
-using BOOKMANAGER::BookManager;
+// using BOOKMANAGER::Book;
+// using BOOKMANAGER::BookChange;
+// using BOOKMANAGER::BookManager;

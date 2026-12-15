@@ -1,0 +1,49 @@
+{
+  "version": "0.2.0",
+  "configurations": [
+    {
+      "name": "Parser",
+      "type": "cppdbg",
+      "request": "launch",
+      "program": "${workspaceFolder}/debug/run/Parser",
+      "windows": {
+        "program": "${workspaceFolder}/debug/run/Parser.exe",
+        "miDebuggerPath": "gdb.exe"
+      },
+      "cwd": "${workspaceFolder}/debug/run",
+      "stopAtEntry": true,
+      "MIMode": "gdb",
+      "miDebuggerPath": "gdb",
+      "externalConsole": false,
+      "preLaunchTask": "Build Parser",
+      "setupCommands": [
+        {
+          "text": "-enable-pretty-printing",
+          "ignoreFailures": true
+        }
+      ]
+    },
+    {
+      "name": "Bookstore",
+      "type": "cppdbg",
+      "request": "launch",
+      "program": "${workspaceFolder}/debug/run/Bookstore",
+      "windows": {
+        "program": "${workspaceFolder}/debug/run/Bookstore.exe",
+        "miDebuggerPath": "gdb.exe"
+      },
+      "cwd": "${workspaceFolder}/debug/run",
+      "stopAtEntry": true,
+      "MIMode": "gdb",
+      "miDebuggerPath": "gdb",
+      "externalConsole": false,
+      "preLaunchTask": "Build Bookstore",
+      "setupCommands": [
+        {
+          "text": "-enable-pretty-printing",
+          "ignoreFailures": true
+        }
+      ]
+    }
+  ]
+}

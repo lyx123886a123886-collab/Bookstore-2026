@@ -39,7 +39,7 @@ flowchart TD
 
 | 文件 | 主要类和职责 |
 | --- | --- |
-| `main.cpp`、`Bookstore.hpp/.cpp` | `run` 读入指令，`execute` 根据指令类型调用下面几个模块 |
+| `main.cpp` | `run` 读入指令，`execute` 根据指令类型调用下面几个模块 |
 | `Parser.hpp` | 检查格式，拆出指令和参数。需要保留参数有没有出现，例如 `show finance` 和 `show finance 0` 含义不同 |
 | `AccountManager.hpp` | 处理 `su`、`logout`、`register`、`passwd`、`useradd`、`delete` |
 | `BookManager.hpp` | 处理 `show`、`buy`、`select`、`modify`、`import`，管理书和几个 `map`。 |
@@ -50,10 +50,10 @@ flowchart TD
 
 | 文件名或前缀 | 内容 | 文件数 |
 | --- | --- | ---: |
-| `users.dat`、`books.dat` | 账户和图书主记录 | 2 |
-| `user_id`、`isbn` | 用户 ID 和 ISBN 分别映射到唯一记录 | 4 |
-| `name`、`author`、`keyword` | 书名、作者、单个关键词分别映射到若干图书 | 6 |
-| `finance.dat`、`operations.dat` | 按时间追加的交易和操作记录 | 2 |
+| `users`、`books` | 账户和图书主记录 | 2 |
+| `user_id_map`、`ISBN_map` | 用户 ID 和 ISBN 分别映射到唯一记录 | 4 |
+| `name_map`、`author_map`、`keyword_map` | 书名、作者、单个关键词分别映射到若干图书 | 6 |
+| `finance`、`log` | 按时间追加的交易和操作记录 | 2 |
 
 每个 `BlockList` 用两个文件，一个存块，一个存每个块的大小、位置和最大元素。五个 `map`，加上上面四个存数据的文件，一共 14 个。平时只把块目录和登录栈留在内存里，用到哪条记录再读哪条。
 
@@ -173,3 +173,5 @@ report employee和log：我这里想偷懒，只需要记录user_id和指令原�
 每一次run，只有import或者buy才更新transaction，传入user_id，ISBN，Type，money
 
 **单条指令可能非常长！Parser要把它的多余空格（以及末尾的回车）去掉！后面只用Parser的结果**
+
+**逻辑大概是这样的：Parser负责读入，切分指令，但大多数还是需要根据main来写，所以需要一边写Parser一边写main**
