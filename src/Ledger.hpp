@@ -45,6 +45,7 @@ class Ledger {
     MemoryRiver<Operation, 1> operation_river;
 
    public:
+    Ledger() : transaction_river("finance"), operation_river("log") {}
     void push_transaction(const string& user_id, const string& ISBN, const string& Type, const long long& quantity, const long long& money) {
         int total;
         transaction_river.get_info(total, 1);
