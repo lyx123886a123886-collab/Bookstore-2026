@@ -27,6 +27,7 @@ struct Operation {
 
 string FEN(long long number, const int& see_flag = 0) {
     string str, flag = (number > 0) ? "+" : "-";
+    number = abs(number);
     while (number) str.push_back('0' + number % 10), number /= 10;
     while (str.length() < 3) str.push_back('0');
 
