@@ -29,6 +29,34 @@ struct BookChange {
     string keyword;
     long long price = -1;
 };
+string FEN(long long number, const int& see_flag = 0) {
+    string str, flag = (number > 0) ? "+" : "-";
+    number = abs(number);
+    while (number) str.push_back('0' + number % 10), number /= 10;
+    while (str.length() < 3) str.push_back('0');
+
+    if (see_flag)
+        str += flag;
+
+    reverse(str.begin(), str.end());
+    string ret(str.begin(), str.end() - 2);
+    ret.push_back('.');
+    ret += string(str.end() - 2, str.end());
+    return ret;
+}
+long long to_num(const string& str) {
+    // -1 :invalid input
+    if (str.length() == 0 || str.length() > 18)
+        return -1;
+    long long x = 0;
+    for (auto ch : str) {
+        if (ch >= '0' && ch <= '9')
+            x *= 10, x += ch - '0';
+        else
+            return -1;
+    }
+    return x;
+}
 /*
 Parser时：
 把modify保存为Change形式，""和-1代表不更改
@@ -97,7 +125,26 @@ class BookManager {
         book_river.update(book, offset);
         return 0;
     }
-    int modify(const int& offset, const BookChange& update) {
+    int modify(const int& offset, const vector<pair<string, string>>& upds) {
+        BookChange update;
+        {
+            for (auto [type, key] : upds) {
+                if (type == "ISBN")
+                    update.ISBN = key;
+                if (type == "name")
+                    update.name = key;
+                if (type == "author")
+                    update.author = key;
+                if (type == "keyword") {
+                    update.keyword = key;
+                }
+                if (type == "price") {
+                    update.price = to_num(key);
+                    if (update.price == -1)
+                        return -1;  // means invalid!
+                }
+            }
+        }
         if (offset == -1)
             return -1;
         auto& [ISBN, name, author, keyword, price] = update;
@@ -143,7 +190,13 @@ class BookManager {
         book_river.update(book, offset);
         return 0;
     }
-    vector<Book> show(const string& type, const string& key) {
+    string make_table(const vector<Book>& books) {
+        string table;
+        for (auto [ISBN, name, author, keyword, price, quantity] : books)
+            table += "[" + string(ISBN) + "]\t" + "[" + string(name) + "]\t" + string(author) + "\t[" + string(keyword) + "]\t[" + FEN(price) + "]\t[" + FEN(quantity) + "]\n";
+        return table;
+    }
+    string show(const string& type, const string& key) {
         vector<int> offsets;
         if (type == "")
             offsets = ISBN_map.show_all();
@@ -162,7 +215,7 @@ class BookManager {
             books.push_back(book);
         }
         sort(books.begin(), books.end(), [](const Book& book1, const Book& book2) { return strcmp(book1.ISBN, book2.ISBN) < 0; });
-        return books;
+        return make_table(books);
     }
 };
 };  // namespace BOOKMANAGER

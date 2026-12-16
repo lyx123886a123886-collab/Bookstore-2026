@@ -87,13 +87,15 @@ class Ledger {
         operation_river.write(operation);      //!
         operation_river.write_info(total, 1);  //!
     }
-    int show_finance(int count, long long& income, long long& expense) {
-        // count = -1: all
-        // return {1 -> valid ; 0 -> empty ; -1 -> invalid}
+    int show_finance(long long count) {
+        long long income = 0;
+        long long expense = 0;
         int total;
         transaction_river.get_info(total, 1);
-        if (count == 0)
+        if (count == 0) {
+            std::cout << "+ 0.00 - 0.00\n";
             return 0;
+        }
         if (count == -1)
             count = total;
         if (count > total)
@@ -112,7 +114,9 @@ class Ledger {
             income -= transaction.sum_income;
             expense -= transaction.sum_expense;
         }
-        return 1;
+
+        std::cout << "+ " << FEN(income) << " - " << FEN(expense) << "\n";
+        return 0;
     }
     void report_finance() {
         int total;
