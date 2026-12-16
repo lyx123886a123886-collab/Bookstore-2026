@@ -1,10 +1,9 @@
+#pragma once
 #include <bits/stdc++.h>
 
 #include <type_traits>
 
 #include "MemoryRiver.hpp"
-
-#pragma once
 
 namespace BLOCKLIST {
 using namespace std;

@@ -1,6 +1,5 @@
-#include <bits/stdc++.h>
-
 #pragma once
+#include <bits/stdc++.h>
 
 namespace PARSER {
 using namespace std;
@@ -56,52 +55,6 @@ class Parser {
         }
         return command;
     }
-    long long to_num(const string& str) {
-        // -1 :invalid input
-        if (str.length() == 0 || str.length() > 18)
-            return -1;
-        long long x = 0;
-        for (auto ch : str) {
-            if (ch >= '0' && ch <= '9')
-                x *= 10, x += ch - '0';
-            else
-                return -1;
-        }
-        return x;
-    }
-    long long input_FEN(const string& str) {
-        if (str.empty() || str[0] == '.')
-            return -1;  // invalid,such as: "","."
-        int after_dot = -1;
-        long long x = 0;
-        for (auto ch : str) {
-            if (ch >= '0' && ch <= '9') {
-                x *= 10, x += ch - '0';
-                if (after_dot != -1)
-                    ++after_dot;
-                if (after_dot > 2)
-                    return -1;  // invalid
-            } else if (ch == '.') {
-                if (after_dot != -1)
-                    return -1;
-                else
-                    after_dot = 0;
-            } else
-                return -1;
-        }
-        if (after_dot == 0)
-            return -1;
-        // such as : "123."
-        if (after_dot == -1)
-            after_dot = 0;
-        while (after_dot < 2) after_dot++, x *= 10;
-        return x;
-    }
-    string num_to_str(long long x) {
-        string str;
-        while (x) str.push_back('0' + x % 10), x /= 10;
-        return str;
-    }
     std::pair<string, string> compile_index(string str) {
         // return {"",""} when invalid
         if (str[0] != '-')
@@ -113,17 +66,17 @@ class Parser {
         string type = string(str.begin() + 1, it);
 
         if (type == "ISBN") {
-            string ISBN = string(it, str.end());
+            string ISBN = string(it + 1, str.end());
             if (ISBN == "" || !is_string(ISBN))
                 return {"", ""};
             else
                 return {type, ISBN};
         }
         if (type == "name" || type == "author" || type == "keyword") {
-            if (str.end() - it < 3 || *(it + 1) != 34 || *(str.end() - 1) != 34)
+            if (str.end() - it < 4 || *(it + 1) != 34 || *(str.end() - 1) != 34)
                 return {"", ""};
             string content = string(it + 2, str.end() - 1);
-            if (!is_string(content))
+            if (!is_string(content) || find(content.begin(), content.end(), '"') != content.end())
                 return {"", ""};
             else if (type != "keyword")
                 return {type, content};
@@ -149,8 +102,8 @@ class Parser {
             }
         }
         if (type == "price") {
-            long long price = input_FEN(string(it, str.end()));
-            if (!in(price, 1, 1e15))
+            long long price = input_FEN(string(it + 1, str.end()));
+            if (!in(price, /*1*/ 0, 1e15))
                 return {"", ""};
             else
                 return {type, num_to_str(price)};

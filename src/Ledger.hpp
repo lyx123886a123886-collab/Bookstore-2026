@@ -1,8 +1,7 @@
+#pragma once
 #include <bits/stdc++.h>
 
 #include "MemoryRiver.hpp"
-
-#pragma once
 
 namespace LEDGER {
 using namespace std;
@@ -93,6 +92,11 @@ class Ledger {
         int total;
         transaction_river.get_info(total, 1);
         if (count == 0) {
+            // std::cout << "+ 0.00 - 0.00\n";
+            std::cout << "\n";
+            return 0;
+        }
+        if (total == 0) {
             std::cout << "+ 0.00 - 0.00\n";
             return 0;
         }

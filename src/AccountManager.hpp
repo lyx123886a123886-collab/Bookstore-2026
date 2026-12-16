@@ -1,9 +1,8 @@
+#pragma once
 #include <bits/stdc++.h>
 
 #include "BlockList.hpp"
 #include "MemoryRiver.hpp"
-
-#pragma once
 
 namespace ACCOUNTMANAER {
 using namespace std;

@@ -4,8 +4,7 @@
 #include "BookManager.hpp"
 #include "Ledger.hpp"
 #include "Parser.hpp"
-
-#pragma once
+#include "preclude.hpp"
 
 using std::string;
 using std::vector;
@@ -40,7 +39,7 @@ string Type, command;  // here
 inline bool invalid() { return std::cout << "Invalid\n", true; }
 inline bool valid(string ISBN = "", long long quantity = 0, long long money = 0) {
     // add a ledger here
-    Ledger.push_operation(AccountManager.current_ID(), command, AccountManager.current_privilege(), money);
+    Ledger.push_operation(AccountManager.current_ID(), Type + " " + command, AccountManager.current_privilege(), money);
     if (Type == "buy" || Type == "import") {
         Ledger.push_transaction(AccountManager.current_ID(), ISBN, Type, quantity, money);
     }
@@ -48,9 +47,19 @@ inline bool valid(string ISBN = "", long long quantity = 0, long long money = 0)
 }
 inline bool in(const long long& var, const long long& range_lpos, const long long& range_rpos) { return var >= range_lpos && var <= range_rpos; }
 
-/*
-字符串长度问题：之后再check
-*/
+bool valid_index_length(const string& index) {
+    auto pos = index.find('=');
+    if (pos == string::npos)
+        return false;
+    string option = index.substr(0, pos);
+    auto len = index.length() - pos - 1;
+    if (option == "-ISBN")
+        return len <= 20;
+    if (option == "-price")
+        return len <= 13;
+    // name、author、keyword 的长度不含两端的双引号，格式由 compile_index 检查。
+    return len <= 60 + 2;
+}
 
 /*
 keyword合法性判断还是放进Parser里面吧。
@@ -80,6 +89,8 @@ bool run_command() {  // return false iff :: quit!
 
     if (Type == "su") {
         string user_id = parser.next(), password = parser.next();
+        if (user_id.length() > 30 || password.length() > 30)
+            return invalid();
         if (!parser.endline())
             return invalid();
         if (user_id.empty() || !parser.is_string_strict(user_id) || !parser.is_string_strict(password))
@@ -104,6 +115,8 @@ bool run_command() {  // return false iff :: quit!
         user_id = parser.next();
         password = parser.next();
         user_name = parser.next();
+        if (user_id.length() > 30 || password.length() > 30 || user_name.length() > 30)
+            return invalid();
         if (!parser.endline())
             return invalid();
         bool ok = true;
@@ -118,11 +131,15 @@ bool run_command() {  // return false iff :: quit!
 
     if (Type == "passwd") {
         string user_id = parser.next(), current_password = parser.next(), new_password = parser.next();
+        if (user_id.length() > 30 || current_password.length() > 30 || new_password.length() > 30)
+            return invalid();
         if (!parser.endline())
             return invalid();
         if (new_password.empty())
             swap(current_password, new_password);
         if (current_password.empty() && AccountManager.current_privilege() != 7)
+            return invalid();
+        if (!parser.is_string_strict(new_password) || new_password.empty())
             return invalid();
         if (AccountManager.passwd(user_id, current_password, new_password) == -1)
             return invalid();
@@ -132,8 +149,13 @@ bool run_command() {  // return false iff :: quit!
 
     if (Type == "useradd") {
         string user_id = parser.next(), password = parser.next();
-        long long privilege = parser.to_num(parser.next());
+        string privilege_str = parser.next();
+        if (privilege_str.length() != 1)
+            return invalid();
+        long long privilege = str_to_num(privilege_str);
         string user_name = parser.next();
+        if (user_id.length() > 30 || password.length() > 30 || user_name.length() > 30)
+            return invalid();
         if (!parser.endline())
             return invalid();
         bool ok = true;
@@ -154,6 +176,8 @@ bool run_command() {  // return false iff :: quit!
 
     if (Type == "delete") {
         string user_id = parser.next();
+        if (user_id.length() > 30)
+            return invalid();
         if (!parser.endline())
             return invalid();
         bool ok = true;
@@ -168,7 +192,10 @@ bool run_command() {  // return false iff :: quit!
 
     if (Type == "buy") {
         string ISBN = parser.next();
-        long long quantity = parser.to_num(parser.next());
+        string quantity_str = parser.next();
+        if (ISBN.length() > 20 || quantity_str.length() > 10)
+            return invalid();
+        long long quantity = str_to_num(quantity_str);
         if (!parser.endline())
             return invalid();
         bool ok = true;
@@ -178,15 +205,21 @@ bool run_command() {  // return false iff :: quit!
         if (!in(quantity, 1, 2147483647))
             return invalid();
         long long money = BookManager.buy(ISBN, quantity);
+
         if (money == -1)
             return invalid();
-        else
+        else {
+            std::cout << output_by_FEN(money) << "\n";
             return valid(ISBN, quantity, money);
+        }
     }
 
     if (Type == "import") {
-        long long quantity = parser.to_num(parser.next());
-        long long total_cost = parser.input_FEN(parser.next());
+        string quantity_str = parser.next(), cost_str = parser.next();
+        if (quantity_str.length() > 10 || cost_str.length() > 13)
+            return invalid();
+        long long quantity = str_to_num(quantity_str);
+        long long total_cost = input_FEN(cost_str);
         long long money = total_cost;
         if (!parser.endline())
             return invalid();
@@ -201,7 +234,10 @@ bool run_command() {  // return false iff :: quit!
             Ledger.show_finance(-1);
             return valid();
         } else {
-            long long Count = parser.to_num(parser.next());
+            string count_str = parser.next();
+            if (count_str.length() > 10)
+                return invalid();
+            long long Count = str_to_num(count_str);
             if (!parser.endline() || !in(Count, 0, 2147483647))
                 return invalid();
             if (Ledger.show_finance(Count) == -1)
@@ -232,7 +268,6 @@ bool run_command() {  // return false iff :: quit!
         return valid();
     }
 
-    // most difficult : -modify
     if (Type == "show") {
         string index = parser.next();
         if (!parser.endline())
@@ -242,8 +277,10 @@ bool run_command() {  // return false iff :: quit!
             return valid();
         }
 
+        if (!valid_index_length(index))
+            return invalid();
         auto [index_type, key] = parser.compile_index(index);
-        if (index_type.empty() || index_type == "keyword" && find(key.begin(), key.end(), '|') != key.end())
+        if (index_type.empty() || index_type == "keyword" && find(key.begin(), key.end(), '|') != key.end() || index_type == "price")
             return invalid();  //!
         std::cout << BookManager.show(index_type, key);
         return valid();
@@ -258,12 +295,15 @@ bool run_command() {  // return false iff :: quit!
         vector<string> check_multi;
         while (!parser.endline()) {
             index = parser.next();
+            if (!valid_index_length(index))
+                return invalid();
             auto [index_type, key] = parser.compile_index(index);
             if (index_type.empty())
                 return invalid();
             compiled.push_back({index_type, key});
             check_multi.push_back(index_type);
         }
+
         sort(check_multi.begin(), check_multi.end());
         if (unique(check_multi.begin(), check_multi.end()) != check_multi.end())
             return invalid();
@@ -274,7 +314,7 @@ bool run_command() {  // return false iff :: quit!
     }
     if (Type == "select") {
         string ISBN = parser.next();
-        if (!parser.endline())
+        if (ISBN.length() > 20 || !parser.endline())
             return invalid();
         bool ok = true;
         ok &= !ISBN.empty() && parser.is_string(ISBN);

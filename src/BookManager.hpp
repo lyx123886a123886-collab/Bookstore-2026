@@ -1,9 +1,9 @@
 #pragma once
-
 #include <bits/stdc++.h>
 
 #include "BlockList.hpp"
 #include "MemoryRiver.hpp"
+#include "preclude.hpp"
 
 /*
 Book:单独存储
@@ -29,34 +29,7 @@ struct BookChange {
     string keyword;
     long long price = -1;
 };
-string FEN(long long number, const int& see_flag = 0) {
-    string str, flag = (number > 0) ? "+" : "-";
-    number = abs(number);
-    while (number) str.push_back('0' + number % 10), number /= 10;
-    while (str.length() < 3) str.push_back('0');
 
-    if (see_flag)
-        str += flag;
-
-    reverse(str.begin(), str.end());
-    string ret(str.begin(), str.end() - 2);
-    ret.push_back('.');
-    ret += string(str.end() - 2, str.end());
-    return ret;
-}
-long long to_num(const string& str) {
-    // -1 :invalid input
-    if (str.length() == 0 || str.length() > 18)
-        return -1;
-    long long x = 0;
-    for (auto ch : str) {
-        if (ch >= '0' && ch <= '9')
-            x *= 10, x += ch - '0';
-        else
-            return -1;
-    }
-    return x;
-}
 /*
 Parser时：
 把modify保存为Change形式，""和-1代表不更改
@@ -139,7 +112,7 @@ class BookManager {
                     update.keyword = key;
                 }
                 if (type == "price") {
-                    update.price = to_num(key);
+                    update.price = str_to_num(key);
                     if (update.price == -1)
                         return -1;  // means invalid!
                 }
@@ -193,7 +166,9 @@ class BookManager {
     string make_table(const vector<Book>& books) {
         string table;
         for (auto [ISBN, name, author, keyword, price, quantity] : books)
-            table += "[" + string(ISBN) + "]\t" + "[" + string(name) + "]\t" + string(author) + "\t[" + string(keyword) + "]\t[" + FEN(price) + "]\t[" + FEN(quantity) + "]\n";
+            table += string(ISBN) + "\t" + string(name) + "\t" + string(author) + "\t" + string(keyword) + "\t" + output_by_FEN(price) + "\t" + num_to_str(quantity) + "\n";
+        if (table.empty())
+            table += "\n";
         return table;
     }
     string show(const string& type, const string& key) {
