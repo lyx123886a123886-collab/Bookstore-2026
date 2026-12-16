@@ -1,9 +1,0 @@
-su root sjtu
-show finance
-show finance 0
-select A
-modify -price=2.50
-import 3 6.00
-buy A 2
-show finance
-quit

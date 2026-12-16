@@ -1,8 +1,0 @@
-  show   finance  0
-show finance
-
-modify -price=0 -name="A=B"
-show -keyword="a|b"
-passwd alice new
-report employee
-quit

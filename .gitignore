@@ -1,3 +1,32 @@
+# Build output
 /build/
+/cmake-build-*/
+/CMakeFiles/
+/CMakeCache.txt
+/cmake_install.cmake
+/Makefile
 /code
-/code.exe
+/a
+/a.out
+/src/main
+*.exe
+*.o
+*.obj
+
+# Local development and generated single-file copy
+/.vscode/
+/src/submit.cpp
+/src/test/
+/src/case[0-9]*/
+/src/*.in
+/src/*.out
+/testcases/
+/debug/
+
+# Files created by the bookstore
+Books
+Users
+finance
+log
+data_*_map
+info_*_map
