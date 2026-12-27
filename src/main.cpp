@@ -4,6 +4,7 @@
 #include "BookManager.hpp"
 #include "Ledger.hpp"
 #include "Parser.hpp"
+#include "Validator.hpp"
 #include "preclude.hpp"
 
 using std::string;
@@ -330,7 +331,13 @@ bool run_command() {  // return false iff :: quit!
     return 114514;
 }
 
-int main() {
-    while (run_command());
+int main(int argc, char** argv) {
+    const bool gui_mode = argc == 2 && std::string(argv[1]) == "--gui";
+
+    while (run_command()) {
+        if (gui_mode)
+            std::cout << "__END__" << std::endl;
+    }
+
     return 0;
 }
