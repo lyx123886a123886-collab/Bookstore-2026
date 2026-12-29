@@ -9,6 +9,9 @@
 /a
 /a.out
 /src/main
+/src/test_cache
+/src/test_validator
+/src/benchmark_cache
 *.exe
 *.o
 *.obj
@@ -32,5 +35,7 @@ data_*_map
 info_*_map
 
 /gui/data/
-/gui/__pycache__/
+__pycache__/
+*.pyc
 /.venv/
+/.venv-linux/

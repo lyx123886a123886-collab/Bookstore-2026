@@ -91,6 +91,9 @@ class Ledger {
         long long expense = 0;
         int total;
         transaction_river.get_info(total, 1);
+        if (count > total)
+            return -1;
+
         if (count == 0) {
             // std::cout << "+ 0.00 - 0.00\n";
             std::cout << "\n";
@@ -100,10 +103,9 @@ class Ledger {
             std::cout << "+ 0.00 - 0.00\n";
             return 0;
         }
+
         if (count == -1)
             count = total;
-        if (count > total)
-            return -1;
 
         income = expense = 0;
         if (total) {

@@ -39,8 +39,8 @@ std::map<string, int> need_privilege{
 string Type, command;  // here
 inline bool invalid() { return std::cout << "Invalid\n", true; }
 inline bool valid(string ISBN = "", long long quantity = 0, long long money = 0) {
-    // add a ledger here
-    Ledger.push_operation(AccountManager.current_ID(), Type + " " + command, AccountManager.current_privilege(), money);
+    // add a ledger here。
+    Ledger.push_operation(AccountManager.current_ID(), Type + " " + command, AccountManager.current_privilege(), Type == "buy" ? +money : -money);
     if (Type == "buy" || Type == "import") {
         Ledger.push_transaction(AccountManager.current_ID(), ISBN, Type, quantity, money);
     }
@@ -75,14 +75,16 @@ bool run_command(bool gui_mode) {  // return false iff :: quit!
     if (gui_mode && Type == "__state__" && parser.endline()) {
         const int selected = AccountManager.current_select();
         std::cout << AccountManager.current_ID() << '\t' << AccountManager.current_privilege() << '\t';
-        if (selected != -1) std::cout << BookManager.find_ISBN_by_offset(selected);
+        if (selected != -1)
+            std::cout << BookManager.find_ISBN_by_offset(selected);
         std::cout << '\n';
         return true;
     }
     // Only the audit copy is changed. The parser still has the original arguments.
     if (gui_mode && (Type == "su" || Type == "passwd" || Type == "register" || Type == "useradd")) {
         auto end = command.find(' ');
-        if (end != string::npos) command.replace(end, string::npos, " [redacted]");
+        if (end != string::npos)
+            command.replace(end, string::npos, " [redacted]");
     }
     if (Type == "")
         return true;  // empty line
@@ -117,10 +119,14 @@ bool run_command(bool gui_mode) {  // return false iff :: quit!
     if (Type == "logout") {
         if (!parser.endline())
             return invalid();
+        auto id = AccountManager.current_ID();
+        auto privilege = AccountManager.current_privilege();
+
         if (AccountManager.logout() == -1)
             return invalid();
-        else
-            return valid();
+
+        Ledger.push_operation(id, "logout", privilege, 0);
+        return true;
     }
 
     if (Type == "register") {

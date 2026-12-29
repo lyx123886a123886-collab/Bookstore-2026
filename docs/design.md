@@ -13,7 +13,7 @@
 `main` 循环调用 `run_command()`，每次读入一整行。空行跳过，读到 `EOF`、`quit` 或 `exit` 时结束循环。
 
 1. 解析指令，非法指令输出一行 `Invalid`
-2. 根据登录栈顶检查权限，再由对应模块运行指令。同样的，非法指令输出一行 `Invalid`（在对应模块里面做）。
+2. 根据登录栈顶检查权限，再由对应模块运行指令。若执行失败，由 `run_command` 调用 `invalid()` 统一输出一行 `Invalid`。
 3. **要求程序能够正常退出！** 退出时，各对象析构（为了优化常数和代码难度，我设计的 `BlockList` 不会在每一次命令后就改变全部需要改变的信息，必须正常析构，否则可能出现无法预料的错误）。重新启动时登录栈从空开始。
 
 ## 3. 文件结构与功能设计
@@ -45,7 +45,8 @@ flowchart TD
 | `AccountManager.hpp` | 处理 `su`、`logout`、`register`、`passwd`、`useradd`、`delete` |
 | `BookManager.hpp` | 处理 `show`、`buy`、`select`、`modify`、`import`，管理书和几个 `map`。 |
 | `Ledger.hpp` | 交易和操作。处理 `show finance`、`report finance`、`report employee`、`log` |
-| `BlockList.hpp` `MemoryRiver.hpp` | 就是文件读写类和 `map`。 |
+| `BlockList.hpp`、`MemoryRiver.hpp` | `BlockList` 基于块状链表实现可持久化的键值索引，`MemoryRiver` 负责文件读写 |
+| `LRUCache.hpp` | 为 `BlockList` 提供数据块缓存，采用 LRU 替换策略 |
 
 ## 4. 数据库设计
 
@@ -56,7 +57,7 @@ flowchart TD
 | `name_map`、`author_map`、`keyword_map` | 书名、作者、单个关键词分别映射到若干图书 | 6 |
 | `finance`、`log` | 按时间追加的交易和操作记录 | 2 |
 
-每个 `BlockList` 用两个文件，一个存块，一个存每个块的大小、位置和最大元素。五个 `map`，加上上面四个存数据的文件，一共 14 个。平时只把块目录和登录栈留在内存里，用到哪条记录再读哪条。
+每个 `BlockList` 用两个文件，前缀为 `data_` 的文件存数据块，前缀为 `info_` 的文件存每个块的大小、位置和最大元素。五个 `map`，加上上面四个存数据的文件，一共 14 个。平时把块目录和登录栈留在内存里，按需读取记录。`BlockList` 还用 LRU 缓存近期访问的数据块。
 
 **记得，不能用 ISBN 给书编号**
 
@@ -98,9 +99,9 @@ flowchart TD
 | `Book` | ISBN 用 `char[21]`，书名、作者、关键词各用 `char[61]`，另存单价和库存 |
 | `Transaction` | 交易类型、操作人、交易时的 ISBN、数量、金额、累计收入和支出 |
 | `Operation` | 操作人、权限、指令和金额 |
-| `Node`、`Blockinfo` | `Node` 就是 `pair`，`Blockinfo` 存块大小、块偏移量及块内最大元素 |
+| `Node`、`Blockinfo` | `Node` 存键值对，先按键的字典序排序，键相同时按值从小到大排序。`Blockinfo` 存块大小、块偏移量及块内最大元素 |
 | `BlockList` | `insert`、`erase` 维护 `pair`，`find` 按键查询，`show_all` 遍历所有偏移量 |
-| `MemoryRiver<T>` | `write` 追加、`read` 读取、`update` 原位覆盖，`get_info` 和 `write_info` 访问文件头的 `int`。空间回收以后写 |
+| `MemoryRiver<T>` | `write` 追加、`read` 读取、`update` 原位覆盖，`get_info` 和 `write_info` 访问文件头的 `int`。目前未实现已删除记录的空间回收 |
 
 同一个人可以登录两次，分别选两本不同的书。所以选中的书放在 `Session` 里，不能放在 `User` 里。
 
@@ -118,3 +119,4 @@ flowchart TD
 | --- | --- |
 | 2026-12-14 | 初稿，暂定文件划分 |
 | 2026-12-16 | 确定头文件结构，补充 `preclude.hpp` 中的金额转换及各模块的检查分工 |
+| 2026-12-29 | 补充索引文件命名和 LRU 缓存，更新错误处理及存储结构说明 |
