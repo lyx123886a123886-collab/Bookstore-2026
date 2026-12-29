@@ -30,3 +30,7 @@ finance
 log
 data_*_map
 info_*_map
+
+/gui/data/
+/gui/__pycache__/
+/.venv/

@@ -1,0 +1,112 @@
+<!doctype html>
+<html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>页间书店 · 工作台</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f6f4ee;color:#173f38;font:15px/1.6 system-ui,sans-serif}
+header{background:#123f38;color:white}header div,main{width:min(1100px,92%);margin:auto}
+header div,nav,form,.row{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+header div{padding:20px 0}strong{font: bold 23px serif;letter-spacing:3px;margin-right:auto}
+strong:before{content:"▮▮╲";color:#f3b876;margin-right:14px}main{padding:36px 0}
+button,input,select{font:inherit;border:1px solid #ccd6cd;border-radius:7px;padding:9px 15px;background:white;color:inherit}
+button{cursor:pointer}button:hover{border-color:#bb723e}button.active,form button{background:#14584c;color:white;border-color:transparent}
+header button{background:transparent;border-color:#79a69b}nav{margin:15px 0}h1{font: bold 32px serif;margin:10px 0}
+small{letter-spacing:3px;color:#92542f}article,section{padding:25px;background:white;border:1px solid #e2e1d8;border-radius:14px;overflow:auto}
+section{margin-top:16px}label{display:grid;gap:5px;font-size:14px}form{align-items:end}input{width:190px;max-width:100%}
+p{color:#62716b}output{display:block;margin-top:16px;color:#945129}table{border-collapse:collapse;width:100%;white-space:nowrap}
+th,td{padding:12px;text-align:left;border-bottom:1px solid #eee}th{background:#eef4ef}pre{white-space:pre-wrap}
+[hidden]{display:none}#session{color:#ffe1b6}button:disabled{opacity:.55}
+</style>
+<header><div><strong>页间书店</strong><span id="session"></span><button id="out">注销一层</button><button id="quit">结束营业</button></div></header>
+<main><small>BOOKSTORE / 本地工作台</small><h1 id="title"></h1>
+<nav></nav><article><form></form><p id="hint"></p><output role="status"></output></article><section hidden></section></main>
+<script>
+const $=s=>document.querySelector(s), form=$('form'), result=$('section'), msg=$('output')
+const labels={user:'账号',password:'密码',current:'原密码',username:'显示名',privilege:'权限 (1 / 3)',isbn:'ISBN',quantity:'数量',cost:'总成本',name:'书名',author:'作者',keyword:'关键词',price:'单价',count:'最近交易笔数',query:'检索值'}
+const actions={
+ books:['书目查询',1,'query?','留空查看全部，单条件精确匹配。'],
+ buy:['购书',1,'isbn quantity'],
+ select:['选书',3,'isbn','不存在的 ISBN 会新建空书。'],
+ modify:['修改书目',3,'isbn? name? author? keyword? price?','修改当前选书。只填要更改的字段，多个关键词用 | 分隔。'],
+ import:['进货',3,'quantity cost','为当前选书进货，填写整批总成本。'],
+ finance:['收支汇总',7,'count?','留空统计全部交易。'],
+ 'reports/finance':['财务报表',7,''],'reports/employee':['员工报表',7,''],log:['操作日志',7,''],
+ login:['登录',0,'user password?','普通登录请填写密码。高权限用户可免密切换到较低权限账号。'],
+ register:['注册',0,'user password username','注册顾客账号后请登录。'],
+ passwd:['修改密码',1,'user current? password','仅店长可省略原密码。'],
+ useradd:['添加用户',3,'user password privilege username','1 为顾客，3 为店员。只能创建较低权限账号。'],
+ delete:['删除用户',7,'user']
+}
+let state,action,busy=false
+function add(parent,tag,text){
+ const el=document.createElement(tag); el.textContent=text; parent.append(el); return el
+}
+function render(key,book){
+ action=key;form.replaceChildren();result.hidden=true;msg.textContent=''
+ const [title,,fields,hint]=actions[key]
+ $('#title').textContent=title;$('#hint').textContent=hint||''
+ $('#session').textContent=state.privilege?state.user+' · '+({1:'顾客',3:'店员',7:'店长'})[state.privilege]+(state.selected?' · 已选 '+state.selected:''):'访客'
+ $('#out').hidden=!state.privilege
+ $('nav').replaceChildren()
+ for(const [k,[name,min]] of Object.entries(actions)){
+  if(state.privilege<min)continue
+  const b=add($('nav'),'button',name)
+  b.classList.toggle('active',k===key);b.onclick=()=>{if(!busy)render(k)}
+ }
+ if(key==='books'){
+  const sel=add(form,'select','');sel.ariaLabel='检索字段'
+  for(const k of ['isbn','name','author','keyword'])add(sel,'option',labels[k]).value=k
+ }
+ for(const token of fields.split(' ').filter(Boolean)){
+  const k=token.replace('?',''),optional=k!==token
+  const label=add(form,'label',(key==='passwd'&&k==='password'?'新密码':labels[k])+(optional?'（可选）':''))
+  const input=add(label,'input','');input.name=k;input.required=!optional
+  if(['current','password'].includes(k))input.type='password'
+  if(book&&k==='isbn')input.value=book.isbn
+ }
+ add(form,'button',key==='books'?'查询':title)
+}
+function showBooks(books){
+ msg.textContent='共 '+books.length+' 条记录'
+ if(!books.length)return
+ const table=add(result,'table',''),head=table.insertRow()
+ for(const h of ['ISBN','书名','作者','关键词','单价','库存','操作'])add(head,'th',h)
+ for(const book of books){
+  const row=table.insertRow()
+  for(const k of ['isbn','name','author','keyword','price','quantity'])row.insertCell().textContent=book[k]
+  const cell=row.insertCell()
+  for(const k of state.privilege>=3?['buy','select']:['buy'])
+    add(cell,'button',actions[k][0]).onclick=()=>{if(!busy)render(k,book)}
+ }
+}
+async function run(key,data={}){
+ if(busy)return
+ if(key==='delete'&&!confirm('确认删除 '+data.user+'？'))return
+ busy=true;result.replaceChildren();result.hidden=true;msg.textContent='处理中…'
+ try{
+  const read=['state','books','finance','log','reports/employee','reports/finance'].includes(key)
+  const url='/api/'+key+(read?'?'+new URLSearchParams(data):'')
+  const response=await fetch(url,read?{}:{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(data)})
+  const d=await response.json()
+  if(!response.ok){msg.textContent=d.error==='Invalid'?'操作未生效，请核对权限、账号、当前选书、库存和参数。':d.error;return}
+  if(d.closed){$('main').textContent='书店已关闭。再次使用请重启服务。';$('header').hidden=true;return}
+  state=d.state||d
+  render(['login','logout','state'].includes(key)?(state.privilege?'books':'login'):key==='register'?'login':key)
+  msg.textContent=key==='state'?'':d.total!==undefined?'成交金额 ¥'+d.total:'操作成功'
+  if(d.books)showBooks(d.books)
+  if(d.lines)add(result,'pre',d.lines.join('\n').trim()||'暂无记录')
+  if(key==='finance')msg.textContent=d.finance?'收入 ¥'+d.finance.income+'　支出 ¥'+d.finance.expense:'暂无交易'
+  result.hidden=!result.childElementCount
+ }catch(e){msg.textContent='连接异常，请刷新核对操作结果后再试。';console.error(e)}
+ finally{busy=false}
+}
+form.onsubmit=e=>{
+ e.preventDefault()
+ const data=Object.fromEntries([...new FormData(form)].filter(([,v])=>v!==''))
+ if(action==='books'&&data.query)return run(action,{[$('select').value]:data.query})
+ if(action==='modify'&&!Object.keys(data).length){msg.textContent='至少填写一个修改项';return}
+ run(action,data)
+}
+$('#out').onclick=()=>run('logout')
+$('#quit').onclick=()=>{if(confirm('关闭共享的书店进程？'))run('quit')}
+run('state')
+</script></html>

@@ -67,11 +67,23 @@ keyword合法性判断还是放进Parser里面吧。
 另外，main要判断一下show的时候keyword只能有一个 //solved
 */
 
-bool run_command() {  // return false iff :: quit!
+bool run_command(bool gui_mode) {  // return false iff :: quit!
     if (!parser.read_line())
         return false;
     Type = parser.read_type();
     command = parser.read_command();
+    if (gui_mode && Type == "__state__" && parser.endline()) {
+        const int selected = AccountManager.current_select();
+        std::cout << AccountManager.current_ID() << '\t' << AccountManager.current_privilege() << '\t';
+        if (selected != -1) std::cout << BookManager.find_ISBN_by_offset(selected);
+        std::cout << '\n';
+        return true;
+    }
+    // Only the audit copy is changed. The parser still has the original arguments.
+    if (gui_mode && (Type == "su" || Type == "passwd" || Type == "register" || Type == "useradd")) {
+        auto end = command.find(' ');
+        if (end != string::npos) command.replace(end, string::npos, " [redacted]");
+    }
     if (Type == "")
         return true;  // empty line
 
@@ -334,7 +346,7 @@ bool run_command() {  // return false iff :: quit!
 int main(int argc, char** argv) {
     const bool gui_mode = argc == 2 && std::string(argv[1]) == "--gui";
 
-    while (run_command()) {
+    while (run_command(gui_mode)) {
         if (gui_mode)
             std::cout << "__END__" << std::endl;
     }
