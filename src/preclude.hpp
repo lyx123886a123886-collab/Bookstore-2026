@@ -1,7 +1,7 @@
 #pragma once
 #include <bits/stdc++.h>
 
-std::string output_by_FEN(long long number, const int& see_flag = 0) {
+inline std::string output_by_FEN(long long number, const int& see_flag = 0) {
     std::string str, flag = (number > 0) ? "+" : "-";
     number = std::abs(number);
     while (number) str.push_back('0' + number % 10), number /= 10;
@@ -16,7 +16,7 @@ std::string output_by_FEN(long long number, const int& see_flag = 0) {
     ret += std::string(str.end() - 2, str.end());
     return ret;
 }
-long long str_to_num(const std::string& str) {
+inline long long str_to_num(const std::string& str) {
     // -1 :invalid input
     if (str.length() == 0 || str.length() > 18)
         return -1;
@@ -29,7 +29,7 @@ long long str_to_num(const std::string& str) {
     }
     return x;
 }
-long long input_FEN(const std::string& str) {
+inline long long input_FEN(const std::string& str) {
     if (str.empty() || str[0] == '.')
         return -1;  // invalid,such as: "","."
     int after_dot = -1;
@@ -57,7 +57,7 @@ long long input_FEN(const std::string& str) {
     while (after_dot < 2) after_dot++, x *= 10;
     return x;
 }
-std::string num_to_str(long long x) {
+inline std::string num_to_str(long long x) {
     if (!x)
         return "0";
     std::string str;
